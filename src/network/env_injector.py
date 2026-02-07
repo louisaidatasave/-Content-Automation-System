@@ -1,6 +1,11 @@
 """
 [SPEC 02] Environment Injector - 環境變數注入器
 將代理設置注入到環境變數
+
+區塊結構：
+    A. 初始化 - 配置載入與端口設置
+    B. 核心操作 - 注入/清理環境變數
+    C. 查詢與工具 - 取得代理環境變數、狀態檢查
 """
 
 import logging
@@ -12,6 +17,10 @@ logger = logging.getLogger(__name__)
 
 class EnvInjector:
     """環境變數注入器"""
+
+    # ============================================================
+    # 區塊 A：初始化
+    # ============================================================
     
     def __init__(self, config: Dict[str, Any]):
         """
@@ -28,6 +37,10 @@ class EnvInjector:
         self.socks_port = self.clash_config.get('proxy', {}).get('socks_port', 7891)
         
         self._original_env: Dict[str, str] = {}
+
+    # ============================================================
+    # 區塊 B：核心操作
+    # ============================================================
     
     def inject(self) -> None:
         """注入環境變數"""
@@ -61,6 +74,10 @@ class EnvInjector:
                 del os.environ[key]
         
         logger.info("[EnvInjector] Environment variables cleaned up")
+
+    # ============================================================
+    # 區塊 C：查詢與工具
+    # ============================================================
     
     def get_proxy_env(self) -> Dict[str, str]:
         """

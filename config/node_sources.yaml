@@ -27,7 +27,13 @@ node_sources:
     - name: "Free Proxy List 5"
       url: "https://raw.githubusercontent.com/mfuu/v2ray/master/clash.yaml"
       type: "clash"
-      enabled: true  # [2026-01-24] 啟用以增加節點池
+      enabled: false  # [2026-02-07] 禁用：YAML 格式錯誤
+      
+    # [2026-02-07] 新增高頻更新節點源
+    - name: "xyfqzy - 每日更新"
+      url: "https://raw.githubusercontent.com/xyfqzy/free-nodes/main/nodes/clash.yaml"
+      type: "clash"
+      enabled: true  # ✓ 有效，貢獻188個節點
 
   # 節點過濾
   filters:

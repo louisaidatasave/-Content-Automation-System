@@ -10,7 +10,7 @@ presets:
     max_videos: 100
     
     # yt-dlp 格式設定
-    format: "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=1080]+bestaudio/best[height<=1080]/best"
+    format: "bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b[ext=mp4]/b"
     merge_output_format: "mp4"
     
     # SponsorBlock 設定（移除贊助片段）
@@ -119,7 +119,7 @@ presets:
     max_videos: 50
     
     # yt-dlp 格式設定
-    format: "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=1080]+bestaudio/best[height<=1080]/best"
+    format: "bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b[ext=mp4]/b"
     merge_output_format: "mp4"
     
     # SponsorBlock 設定（最愛頻道移除更多片段）
@@ -154,7 +154,7 @@ presets:
     max_videos: 30
     
     # yt-dlp 格式設定（4K）
-    format: "bestvideo[height<=2160][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=2160]+bestaudio/best"
+    format: "bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b[ext=mp4]/b"
     merge_output_format: "mp4"
     
     # SponsorBlock 設定
@@ -254,5 +254,5 @@ category_presets:
 defaults:
   preset: "tv_show"
   download_type: "video"
-  format: "bestvideo[height<=1080]+bestaudio/best"
+  format: "bv*+ba/b"
   merge_output_format: "mp4"

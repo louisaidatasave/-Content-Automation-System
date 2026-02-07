@@ -340,8 +340,11 @@ class ServiceOrchestrator:
         network_thread.start()
         self.services["network_thread"] = network_thread
 
-        # 等待網路服務初始化完成（最多 120 秒）
-        self._wait_for_network_service(network_result_holder)
+        # [2026-02-07] 移除等待邏輯：VPN 區塊獨立運作，不阻塞下載
+        # 下載模塊會先用本地網路，VPN 準備好後自動切換
+        self.logger.info(
+            "[Main] [0.5] Network service running in background (non-blocking)"
+        )
 
     def _start_network_service_async(self, result_holder: dict) -> None:
         """在背景線程中啟動網路服務"""

@@ -267,16 +267,33 @@ class YtdlpWrapper:
             if file_path:
                 file_size = file_path.stat().st_size
 
+                # [2026-02-07] 檔案必須 > 0 bytes 才算成功
+                if file_size == 0:
+                    logger.warning(f"[yt-dlp] File found but 0 bytes: {video_id}")
+                    error_msg = (
+                        collected_errors[-1]
+                        if collected_errors
+                        else "Downloaded file is 0 bytes"
+                    )
+                    return {
+                        "success": False,
+                        "video_id": video_id,
+                        "error": error_msg,
+                        "yt_error": error_msg,
+                    }
+
                 if return_code != 0:
                     logger.warning(
                         f"[yt-dlp] Non-zero exit ({return_code}) but file found: {video_id}"
                     )
 
+                # 檔案存在且 > 0 bytes，傳遞錯誤訊息給 ErrorHandler 判斷
                 return {
                     "success": True,
                     "video_id": video_id,
                     "file_path": str(file_path),
                     "file_size": file_size,
+                    "yt_error": collected_errors[-1] if collected_errors else None,
                 }
             else:
                 # 檔案不存在才是真正的失敗
@@ -370,7 +387,7 @@ class YtdlpWrapper:
             # bv* = 最佳影片（包含已合併的格式）
             # ba = 最佳音訊
             # /b = 回退到最佳合併格式
-            default_format = "bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b"
+            default_format = "bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b[ext=mp4]/b"
             cmd.extend(["--format", options.get("format", default_format)])
             cmd.extend(
                 ["--merge-output-format", options.get("merge_output_format", "mp4")]
@@ -378,6 +395,16 @@ class YtdlpWrapper:
 
             # 添加格式排序（優先選擇穩定的格式，限制最高解析度避免問題）
             cmd.extend(["--format-sort", "res:1080,ext:mp4:m4a,codec:h264"])
+
+        # ========== YouTube Client 選擇（避免 SABR 403 錯誤）==========
+        # [2026-02-07] 預設使用 Android client 避免 SABR streaming 問題
+        # 如果遇到兒童影片或其他錯誤，會降級到 web client 重試
+        use_web_client = options.get("use_web_client", False)
+        if not use_web_client:
+            cmd.extend(["--extractor-args", "youtube:player_client=android"])
+            logger.debug("[yt-dlp] Using Android client to avoid SABR issues")
+        else:
+            logger.debug("[yt-dlp] Using Web client (fallback mode)")
 
         # SponsorBlock 選項（移除贊助片段）
         if options.get("sponsorblock_remove"):

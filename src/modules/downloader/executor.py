@@ -165,13 +165,20 @@ class DownloadExecutor:
                             f"[Executor] File verification failed: {video_id}"
                         )
 
+                        # [2026-02-07] 優先使用 yt-dlp 原始錯誤，讓 ErrorHandler 正確分類
+                        # 例如 FORMAT 錯誤可觸發 client fallback
+                        error_for_handler = (
+                            result.get("yt_error")
+                            or completion_result.get("error")
+                            or "File verification failed"
+                        )
+
                         # 使用 ErrorHandler 處理驗證失敗
                         error_result = self.error_handler.handle_error(
                             video_id=video_id,
-                            error=completion_result.get(
-                                "error", "File verification failed"
-                            ),
+                            error=error_for_handler,
                             retry_count=retry_count,
+                            task=current_task,
                         )
 
                         if error_result.get("should_retry"):
@@ -180,6 +187,16 @@ class DownloadExecutor:
                             )
                             with self._stats_lock:
                                 self._stats["retried"] += 1
+
+                            # [2026-02-07] Client 降級（Android -> Web）
+                            if error_result.get("client_fallback"):
+                                if "ytdlp_options" not in current_task:
+                                    current_task["ytdlp_options"] = {}
+                                current_task["ytdlp_options"]["use_web_client"] = True
+                                logger.info(
+                                    f"[Executor] Client fallback to web for: {video_id}"
+                                )
+
                             logger.info(
                                 f"[Executor] Retrying after verification failure: {video_id}"
                             )
@@ -242,6 +259,15 @@ class DownloadExecutor:
                                 current_task
                             )
                             logger.info(f"[Executor] Format downgraded for: {video_id}")
+
+                        # [2026-02-07] Client 降級（Android -> Web）
+                        if error_result.get("client_fallback"):
+                            if "ytdlp_options" not in current_task:
+                                current_task["ytdlp_options"] = {}
+                            current_task["ytdlp_options"]["use_web_client"] = True
+                            logger.info(
+                                f"[Executor] Client fallback to web for: {video_id}"
+                            )
 
                         continue  # 重試
                     else:

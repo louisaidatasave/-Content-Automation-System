@@ -35,6 +35,9 @@ class ErrorType(Enum):
     COPYRIGHT = "copyright"  # 版權下架（永久失敗）
     BOT_CHECK = "bot_check"  # 需要登入驗證（可用 cookies）
     PREMIERES = "premieres"  # 預告片（等待後重試）
+    CLIENT_FALLBACK = (
+        "client_fallback"  # [2026-02-07] Android client 失敗，需降級到 web client
+    )
     UNKNOWN = "unknown"  # 未知錯誤
 
 
@@ -43,14 +46,12 @@ class ErrorHandler:
 
     # 格式降級序列（類變數）
     FORMAT_FALLBACKS = [
-        "bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b",  # Level 0
-        "bv*+ba/b",  # Level 1
-        "bv*[height<=1080]+ba/b[height<=1080]",  # Level 2
-        "bv*[height<=720]+ba/b[height<=720]",  # Level 3
-        "bv*[height<=480]+ba/b[height<=480]",  # Level 4
-        "bv*[height<=360]+ba/b[height<=360]",  # Level 5
-        "best",  # Level 6
-        "worst",  # Level 7
+        "bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b[ext=mp4]/b",  # Level 0 - 與 presets.yaml 一致
+        "bv*+ba/b[ext=mp4]/b",  # Level 1 - 放寬格式限制
+        "bv*+ba/b",  # Level 2 - 任意 video+audio
+        "b[ext=mp4]",  # Level 3 - 合併 mp4
+        "b",  # Level 4 - 任意格式
+        "18",  # Level 5 - Android client 常見的 360p mp4
     ]
 
     def __init__(self, config: Dict[str, Any], database, on_network_error=None):
@@ -160,6 +161,19 @@ class ErrorHandler:
         ]
         if any(phrase in error_lower for phrase in premieres_phrases):
             return ErrorType.PREMIERES
+
+        # [2026-02-07] Android client 需降級到 web client 的情況
+        # 兒童影片、UNPLAYABLE 狀態、某些格式錯誤
+        client_fallback_phrases = [
+            "unplayable",
+            "made for kids",
+            "content is not available",
+            "player_client=android",  # 明確 Android client 錯誤
+            "android player api",
+            "android client",
+        ]
+        if any(phrase in error_lower for phrase in client_fallback_phrases):
+            return ErrorType.CLIENT_FALLBACK
 
         # 限流相關
         rate_limit_phrases = [
@@ -360,7 +374,19 @@ class ErrorHandler:
 
         # ========== 格式錯誤（嘗試降級）==========
         elif error_type == ErrorType.FORMAT:
-            # 獲取當前格式
+            # [2026-02-07] 如果正在用 Android client，先 fallback 到 web client
+            # Android client 格式較少，web client 有更多格式可用
+            if task and not task.get("ytdlp_options", {}).get("use_web_client"):
+                logger.info(
+                    f"[ErrorHandler] Format error with Android client, trying web client first: {video_id}"
+                )
+                return {
+                    "should_retry": True,
+                    "client_fallback": True,
+                    "error_type": error_type.value,
+                }
+
+            # 已經是 web client，進行格式降級
             current_format = ""
             if task:
                 current_format = task.get("ytdlp_options", {}).get("format", "")
@@ -455,6 +481,28 @@ class ErrorHandler:
                 "should_retry": False,
                 "error_type": error_type.value,
                 "reason": "premieres_not_ready",
+            }
+
+        # ========== Client 降級（Android -> Web）[2026-02-07] ==========
+        elif error_type == ErrorType.CLIENT_FALLBACK:
+            # 檢查是否已經在使用 web client
+            if task and task.get("ytdlp_options", {}).get("use_web_client"):
+                logger.warning(
+                    f"[ErrorHandler] Already using web client, cannot fallback: {video_id}"
+                )
+                return {
+                    "should_retry": False,
+                    "error_type": error_type.value,
+                    "reason": "client_fallback_exhausted",
+                }
+
+            logger.info(
+                f"[ErrorHandler] Android client failed, falling back to web client: {video_id}"
+            )
+            return {
+                "should_retry": True,
+                "client_fallback": True,
+                "error_type": error_type.value,
             }
 
         # ========== 權限錯誤（WinError 5 是暫時性問題，可重試）==========

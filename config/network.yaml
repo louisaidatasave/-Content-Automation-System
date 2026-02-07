@@ -45,17 +45,17 @@ node_pool:
   # 可用節點池配置 (0.5 區塊優化)
   verified_pool:
     # 啟動時最少需要的可用節點數
-    min_verified_nodes: 5
+    min_verified_nodes: 8
     # 每批最多測試的節點數
     max_test_per_batch: 50
     # 可用池最大容量
     max_size: 20
-    # 定期補充間隔（小時）
-    replenish_interval: 12
+    # 定期補充間隔（小時）[2026-02-07 優化: 12h -> 6h, 提高補充頻率]
+    replenish_interval: 6
     # 健康檢查間隔（小時）
     health_check_interval: 2
-    # 緊急補充閾值（可用節點低於此數量時觸發）
-    emergency_threshold: 3
+    # 緊急補充閾值（可用節點低於此數量時觸發）[2026-02-07 優化: 3 -> 5, 提前觸發]
+    emergency_threshold: 5
 
 node_switcher:
   # 自動切換

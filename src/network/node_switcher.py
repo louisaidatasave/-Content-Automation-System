@@ -1,6 +1,15 @@
 """
 [SPEC 02] Node Switcher - 節點切換器
 定時自動切換代理節點
+
+區塊結構：
+    A. 初始化 - 配置載入與變數設置
+    B. 生命週期管理 - 啟動/停止
+    C. 切換循環 - 背景執行緒主迴圈
+    D. 核心切換邏輯 - 執行節點切換流程
+    E. 節點選擇與執行 - 策略選擇、實際切換
+    F. 連線驗證與降級 - YouTube 驗證、DIRECT 模式
+    G. 工具與查詢 - 節點標識、當前節點
 """
 
 import logging
@@ -16,6 +25,10 @@ logger = logging.getLogger(__name__)
 
 class NodeSwitcher:
     """節點切換器"""
+
+    # ============================================================
+    # 區塊 A：初始化
+    # ============================================================
 
     def __init__(self, config: Dict[str, Any], node_pool_manager, clash_api=None):
         """
@@ -42,6 +55,10 @@ class NodeSwitcher:
         self._current_node: Optional[Dict[str, Any]] = None
         self._failed_nodes = set()  # 記錄失敗的節點
 
+    # ============================================================
+    # 區塊 B：生命週期管理
+    # ============================================================
+
     def start(self) -> None:
         """啟動節點切換器"""
         if self._running:
@@ -67,6 +84,10 @@ class NodeSwitcher:
 
         logger.info("[NodeSwitcher] Node switcher stopped")
 
+    # ============================================================
+    # 區塊 C：切換循環
+    # ============================================================
+
     def _switch_loop(self) -> None:
         """切換循環"""
         # 首次啟動時先等待，避免與初始測試衝突
@@ -82,6 +103,10 @@ class NodeSwitcher:
             except Exception as e:
                 logger.error(f"[NodeSwitcher] Switch failed: {e}", exc_info=True)
                 time.sleep(60)  # 失敗後等待 1 分鐘
+
+    # ============================================================
+    # 區塊 D：核心切換邏輯
+    # ============================================================
 
     def switch_node(self, force: bool = False) -> bool:
         """
@@ -218,6 +243,10 @@ class NodeSwitcher:
         )
         return False
 
+    # ============================================================
+    # 區塊 E：節點選擇與執行
+    # ============================================================
+
     def _select_node(self) -> Optional[Dict[str, Any]]:
         """
         根據策略選擇節點
@@ -264,6 +293,10 @@ class NodeSwitcher:
         except Exception as e:
             logger.error(f"[NodeSwitcher] Switch failed: {e}")
             return False
+
+    # ============================================================
+    # 區塊 F：連線驗證與降級
+    # ============================================================
 
     def _verify_connectivity(self) -> bool:
         """
@@ -331,6 +364,10 @@ class NodeSwitcher:
         except Exception as e:
             logger.error(f"[NodeSwitcher] Exception switching to DIRECT: {e}")
             return False
+
+    # ============================================================
+    # 區塊 G：工具與查詢
+    # ============================================================
 
     def _get_node_key(self, node: Dict[str, Any]) -> str:
         """

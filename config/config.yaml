@@ -21,7 +21,7 @@ download:
   archive_file: "./data/download_archive.txt"
   
   # yt-dlp 選項
-  format: "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best"
+  format: "bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b[ext=mp4]/b"
   merge_output_format: "mp4"
   
   # 重試設置

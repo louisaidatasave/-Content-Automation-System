@@ -1,18 +1,31 @@
 """
 [SPEC 02] Routing Rules - 分流規則管理
 管理 Clash 的路由分流規則
+
+區塊結構：
+    A. 常量定義 - 預設規則模板
+    B. 初始化 - 配置載入與規則設置
+    C. 規則 CRUD - 查詢/新增/刪除/重置規則
+    D. 規則查詢與驗證 - 生成 Clash 規則、YouTube 規則、格式驗證
+    E. 節點驗證 - 節點有效性檢查、過濾、去重
+    F. Clash 配置生成 - 完整配置生成、代理組配置
+    G. 配置持久化 - 保存 YAML、便捷方法
 """
 
 import logging
 import yaml
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
 logger = logging.getLogger(__name__)
 
 
 class RoutingRules:
     """分流規則管理器"""
+
+    # ============================================================
+    # 區塊 A：常量定義
+    # ============================================================
 
     # 預設規則模板
     DEFAULT_RULES = [
@@ -39,6 +52,10 @@ class RoutingRules:
         "MATCH,DIRECT",
     ]
 
+    # ============================================================
+    # 區塊 B：初始化
+    # ============================================================
+
     def __init__(self, config: Dict[str, Any]):
         """
         初始化分流規則管理器
@@ -56,6 +73,10 @@ class RoutingRules:
         self.rules = config_rules if config_rules else self.DEFAULT_RULES.copy()
 
         logger.info(f"[RoutingRules] Loaded {len(self.rules)} rules")
+
+    # ============================================================
+    # 區塊 C：規則 CRUD
+    # ============================================================
 
     def get_rules(self) -> List[str]:
         """
@@ -91,6 +112,10 @@ class RoutingRules:
         if rule in self.rules:
             self.rules.remove(rule)
             logger.info(f"[RoutingRules] Rule removed: {rule}")
+
+    # ============================================================
+    # 區塊 D：規則查詢與驗證
+    # ============================================================
 
     def generate_clash_rules(self) -> List[str]:
         """
@@ -152,6 +177,10 @@ class RoutingRules:
         """重置為預設規則"""
         self.rules = self.DEFAULT_RULES.copy()
         logger.info("[RoutingRules] Reset to default rules")
+
+    # ============================================================
+    # 區塊 E：節點驗證
+    # ============================================================
 
     def _validate_node(self, node: Dict[str, Any]) -> bool:
         """
@@ -297,8 +326,12 @@ class RoutingRules:
 
         return unique_nodes
 
+    # ============================================================
+    # 區塊 F：Clash 配置生成
+    # ============================================================
+
     def generate_clash_config(
-        self, nodes: List[Dict[str, Any]] = None, clash_config: Dict[str, Any] = None
+        self, nodes: Optional[List[Dict[str, Any]]] = None, clash_config: Optional[Dict[str, Any]] = None
     ) -> Dict[str, Any]:
         """
         生成完整的 Clash 配置
@@ -381,6 +414,10 @@ class RoutingRules:
 
         return [proxy_group]
 
+    # ============================================================
+    # 區塊 G：配置持久化
+    # ============================================================
+
     def save_clash_config(self, config: Dict[str, Any], output_path: str) -> bool:
         """
         保存 Clash 配置到 YAML 文件
@@ -416,7 +453,7 @@ class RoutingRules:
             return False
 
     def generate_and_save(
-        self, output_path: str, nodes: List[Dict[str, Any]] = None
+        self, output_path: str, nodes: Optional[List[Dict[str, Any]]] = None
     ) -> bool:
         """
         生成並保存 Clash 配置（便捷方法）

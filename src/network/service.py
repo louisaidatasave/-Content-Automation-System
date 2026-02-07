@@ -1,13 +1,25 @@
 """
 [SPEC 02] Network Service - 網路服務入口
 統一管理網路服務層的所有組件
+
+區塊結構：
+    A. 初始化 - 配置載入、各組件實例化
+    B. 預檢與初始化流程 - 狀態檢查、目錄創建、配置生成
+    C. 內部工具 - YouTube 測試、殘留進程清理
+    D. 啟動流程 - 四階段啟動（TCP測試→Clash→驗證→後台服務）
+    E. 背景更新 - 節點池定時更新、緊急補充
+    F. 網路模式切換 - 切換到本地網路
+    G. 生命週期管理 - 停止、重啟
+    H. 狀態查詢 - 運行狀態、連線降級檢查
+    I. 下載整合 - 下載失敗切換、成功記錄
+    J. 狀態報告 - 完整服務狀態
 """
 
 import logging
 import time
 import requests
 from pathlib import Path
-from typing import Dict, Any
+from typing import Dict, Any, List
 
 from .daemon import ClashDaemon
 from .node_pool_manager import NodePoolManager
@@ -22,6 +34,10 @@ logger = logging.getLogger(__name__)
 
 class NetworkService:
     """網路服務統一管理器"""
+
+    # ============================================================
+    # 區塊 A：初始化
+    # ============================================================
 
     def __init__(self, config: Dict[str, Any]):
         """
@@ -47,13 +63,19 @@ class NetworkService:
         self.node_pool = NodePoolManager(config)
         self.node_switcher = NodeSwitcher(config, self.node_pool, self.clash_api)
         self.env_injector = EnvInjector(config)
-        self.health_checker = NetworkHealthChecker(config, self.daemon, self.clash_api)
+        self.health_checker = NetworkHealthChecker(
+            config, self.daemon, self.clash_api, self.node_switcher
+        )
 
         self._running = False
         self._initialized = False
         self._update_thread = None  # 節點池更新線程
         self._should_stop_update = False  # 停止更新標誌
         self._direct_mode_failed = False  # DIRECT 模式是否失敗
+
+    # ============================================================
+    # 區塊 B：預檢與初始化流程
+    # ============================================================
 
     def check_initialization(self) -> Dict[str, bool]:
         """
@@ -147,6 +169,10 @@ class NetworkService:
             logger.error(f"[NetworkService] Failed to generate config: {e}")
             return False
 
+    # ============================================================
+    # 區塊 C：內部工具
+    # ============================================================
+
     def _test_youtube_access(self) -> bool:
         """
         測試通過代理訪問 YouTube
@@ -203,6 +229,10 @@ class NetworkService:
                 f"[NetworkService] Failed to cleanup residual processes: {e}"
             )
             return 0
+
+    # ============================================================
+    # 區塊 D：啟動流程
+    # ============================================================
 
     def start(self) -> bool:
         """
@@ -320,9 +350,7 @@ class NetworkService:
                 logger.info(
                     f"[NetworkService] Need {need_count} more verified nodes (current: {existing_verified})"
                 )
-                new_verified = self.node_pool.verify_nodes(
-                    self.clash_api, min_required=need_count
-                )
+                self.node_pool.verify_nodes(self.clash_api, min_required=need_count)
                 verified_count = self.node_pool.get_verified_count()
 
             if verified_count > 0:
@@ -336,32 +364,19 @@ class NetworkService:
                     logger.info(
                         f"[NetworkService] Verified pool has {verified_count} available nodes"
                     )
+                    # [2026-02-07] 只在有可用節點時才注入環境變數
+                    self.env_injector.inject()
+                    logger.info("[NetworkService] Proxy environment injected")
             else:
-                # 沒有可用節點，切換到 DIRECT
+                # 沒有可用節點，不注入代理，使用本地網路
                 logger.warning(
-                    "[NetworkService] No available VPN nodes, switching to DIRECT mode"
+                    "[NetworkService] No available VPN nodes, using local network (no proxy injected)"
                 )
-                self.clash_api.switch_proxy("PROXY", "DIRECT")
-
-                # 測試 DIRECT 是否可用
-                time.sleep(1)
-                if self._test_youtube_access():
-                    logger.info("[NetworkService] DIRECT mode available")
-                else:
-                    logger.error("[NetworkService] DIRECT mode cannot access YouTube")
-                    logger.error(
-                        "[NetworkService] No working connection available (VPN nodes and DIRECT both failed)"
-                    )
-                    # 設置警告狀態，但仍允許服務運行（可能後續節點會恢復）
-                    self._direct_mode_failed = True
 
             # ========================================================================
             # 階段 4: 啟動後台服務
             # ========================================================================
             logger.info("[NetworkService] [6/6] Starting background services...")
-
-            # 注入環境變數
-            self.env_injector.inject()
 
             # 啟動節點切換器（定期切換，延遲啟動）
             if self.config.get("node_switcher", {}).get("enabled", True):
@@ -378,6 +393,10 @@ class NetworkService:
             logger.error(f"[NetworkService] Startup failed: {e}", exc_info=True)
             self.stop()
             return False
+
+    # ============================================================
+    # 區塊 E：背景更新
+    # ============================================================
 
     def _start_node_pool_updater(self) -> None:
         """
@@ -577,6 +596,10 @@ class NetworkService:
                 f"[NetworkService] Emergency replenish error: {e}", exc_info=True
             )
 
+    # ============================================================
+    # 區塊 F：網路模式切換
+    # ============================================================
+
     def switch_to_local(self) -> bool:
         """
         切換到本地網路（不使用代理）
@@ -600,7 +623,7 @@ class NetworkService:
             # 2. 清除環境變數中的代理設置
             import os
 
-            cleared = []
+            cleared: List[str] = []
             for key in [
                 "HTTP_PROXY",
                 "HTTPS_PROXY",
@@ -624,6 +647,10 @@ class NetworkService:
         except Exception as e:
             logger.error(f"[NetworkService] Failed to switch to local: {e}")
             return False
+
+    # ============================================================
+    # 區塊 G：生命週期管理
+    # ============================================================
 
     def stop(self) -> bool:
         """
@@ -677,6 +704,10 @@ class NetworkService:
         time.sleep(2)
         return self.start()
 
+    # ============================================================
+    # 區塊 H：狀態查詢
+    # ============================================================
+
     def is_running(self) -> bool:
         """
         檢查網路服務是否運行
@@ -695,7 +726,9 @@ class NetworkService:
         """
         return self._direct_mode_failed
 
-    # ========== V2 優化：下載失敗時觸發切換 ==========
+    # ============================================================
+    # 區塊 I：下載整合
+    # ============================================================
 
     def switch_on_failure(self, error_type: str) -> bool:
         """
@@ -736,6 +769,10 @@ class NetworkService:
         if current_node:
             node_name = current_node.get("name", "Unknown")
             self.node_pool.record_success(node_name)
+
+    # ============================================================
+    # 區塊 J：狀態報告
+    # ============================================================
 
     def get_status(self) -> Dict[str, Any]:
         """

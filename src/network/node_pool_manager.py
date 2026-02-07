@@ -1,6 +1,22 @@
 """
 [SPEC 02] Node Pool Manager - 節點清單管理器
 管理免費代理節點的獲取、測試和維護
+
+區塊結構：
+    A. 初始化 - 配置載入、檔案路徑、資料載入
+    B. 節點池更新與抓取 - 更新流程、從外部源獲取節點
+    C. 節點解析 - Clash 配置解析、Base64 節點解析
+    D. 節點處理 - 去重、配置修復
+    E. TCP 測試 - 基本連通性測試
+    F. 代理驗證 - 通過代理訪問 YouTube 驗證節點
+    G. 已驗證池管理 - 可用節點池的增刪查、健康檢查
+    H. 最佳節點選取 - 多條件排序選擇最佳節點
+    I. 持久化 - 節點池/已驗證池的載入與儲存
+    J. 狀態查詢 - 節點池狀態報告
+    K. 節點統計 - 成功/失敗記錄、成功率計算
+    L. 黑名單管理 - 黑名單增刪查、過期清理
+    M. Clash 同步 - 與 Clash 配置同步、節點移除
+    N. 配置重生成 - 重新生成 Clash 配置、完整更新流程
 """
 
 import logging
@@ -9,15 +25,22 @@ import time
 import requests
 import base64
 from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import TYPE_CHECKING, List, Dict, Any, Optional
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
+
+if TYPE_CHECKING:
+    from .clash_api import ClashAPIClient
 
 logger = logging.getLogger(__name__)
 
 
 class NodePoolManager:
     """節點池管理器"""
+
+    # ============================================================
+    # 區塊 A：初始化
+    # ============================================================
 
     def __init__(self, config: Dict[str, Any]):
         """
@@ -50,6 +73,10 @@ class NodePoolManager:
         self._load_verified_pool()
         self._load_node_stats()
         self._load_blacklist()  # [FIX 2026-01-23]
+
+    # ============================================================
+    # 區塊 B：節點池更新與抓取
+    # ============================================================
 
     def update_pool(self) -> int:
         """
@@ -110,6 +137,10 @@ class NodePoolManager:
         logger.info(f"[NodePool] Node pool update completed, added {new_count} nodes")
 
         return new_count
+
+    # ============================================================
+    # 區塊 C：節點解析
+    # ============================================================
 
     def _fetch_source(self, source: Dict[str, Any]) -> List[Dict[str, Any]]:
         """
@@ -214,6 +245,10 @@ class NodePoolManager:
         except Exception as e:
             logger.error(f"[NodePool] Failed to parse Base64 nodes: {e}")
             return []
+
+    # ============================================================
+    # 區塊 D：節點處理
+    # ============================================================
 
     def _deduplicate_nodes(self, nodes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """
@@ -332,6 +367,10 @@ class NodePoolManager:
 
         return node
 
+    # ============================================================
+    # 區塊 E：TCP 測試
+    # ============================================================
+
     def _test_nodes(self, nodes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """
         測試節點連通性（只做 TCP 測試）
@@ -367,7 +406,13 @@ class NodePoolManager:
         )
         return alive_nodes
 
-    def verify_nodes(self, clash_api, min_required: int = None) -> int:
+    # ============================================================
+    # 區塊 F：代理驗證
+    # ============================================================
+
+    def verify_nodes(
+        self, clash_api: "ClashAPIClient", min_required: Optional[int] = None
+    ) -> int:
         """
         使用 Clash 驗證節點（完整測試：通過代理訪問 YouTube）
 
@@ -464,6 +509,10 @@ class NodePoolManager:
         )
         return len(new_verified)
 
+    # ============================================================
+    # 區塊 G：已驗證池管理
+    # ============================================================
+
     def get_verified_count(self) -> int:
         """獲取當前可用池中的節點數量"""
         return len(self.verified_nodes)
@@ -502,7 +551,7 @@ class NodePoolManager:
             return True
         return False
 
-    def health_check_verified_pool(self, clash_api) -> int:
+    def health_check_verified_pool(self, clash_api: "ClashAPIClient") -> int:
         """
         健康檢查可用池中的節點，移除失效的
 
@@ -540,7 +589,9 @@ class NodePoolManager:
         )
         return removed_count
 
-    def _verify_single_node(self, node: Dict[str, Any], clash_api) -> bool:
+    def _verify_single_node(
+        self, node: Dict[str, Any], clash_api: "ClashAPIClient"
+    ) -> bool:
         """
         驗證單個節點（通過代理訪問 YouTube，包含 SSL 驗證）
 
@@ -594,27 +645,92 @@ class NodePoolManager:
             node["latency"] = latency
             node["last_verified"] = time.time()
 
-            # 測試 2: SSL 握手測試（檢測 SSL 問題節點）
-            # [FIX 2026-01-23] SSL 測試失敗直接排除，不再僅降低優先級
+            # 測試 2: 增強型 SSL 穩定性測試
+            # [FIX 2026-02-07] 模擬真實 YouTube 使用場景，檢測連接穩定性
             try:
+                # 2.1: 基礎 SSL 握手測試
                 ssl_test_url = "https://www.youtube.com/favicon.ico"
                 ssl_response = requests.head(ssl_test_url, proxies=proxies, timeout=5)
-                # SSL 握手成功
+
+                # 2.2: 測試 googlevideo.com (YouTube CDN)
+                # 實際下載時會訪問此域名
+                cdn_test_url = "https://googlevideo.com"
+                cdn_response = requests.get(
+                    cdn_test_url, proxies=proxies, timeout=6, stream=True
+                )
+
+                # 2.3: 測試持久連接穩定性（模擬 API 調用）
+                # 下載 YouTube 首頁的部分內容，測試連接是否會中途斷開
+                yt_content_url = "https://www.youtube.com"
+                content_response = requests.get(
+                    yt_content_url, proxies=proxies, timeout=8, stream=True
+                )
+
+                # 嘗試讀取至少 100KB 數據，測試連接持久性
+                chunk_size = 8192
+                bytes_read = 0
+                target_bytes = 102400  # 100KB
+
+                for chunk in content_response.iter_content(chunk_size=chunk_size):
+                    if chunk:
+                        bytes_read += len(chunk)
+                        if bytes_read >= target_bytes:
+                            break
+
+                if bytes_read < target_bytes:
+                    logger.warning(
+                        f"[NodePool] Connection dropped prematurely ({bytes_read}/{target_bytes} bytes): {node_name}"
+                    )
+                    node["ssl_ok"] = False
+                    node["ssl_error"] = "Connection closed prematurely"
+                    return False
+
+                # 2.4: 測試 YouTube API endpoint (最接近實際使用)
+                api_test_url = "https://www.youtube.com/youtubei/v1/browse"
+                api_headers = {
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+                }
+                api_response = requests.get(
+                    api_test_url, proxies=proxies, headers=api_headers, timeout=6
+                )
+
+                # 所有測試通過
                 node["ssl_ok"] = True
-                logger.debug(f"[NodePool] SSL verification passed: {node_name}")
+                node["ssl_stable"] = True
+                logger.debug(
+                    f"[NodePool] Enhanced SSL verification passed: {node_name}"
+                )
+
             except requests.exceptions.SSLError as ssl_err:
                 # SSL 錯誤 - 直接失敗，不加入 verified_nodes
+                error_msg = str(ssl_err)[:100]
                 logger.warning(
-                    f"[NodePool] SSL verification FAILED: {node_name} - {str(ssl_err)[:50]}"
+                    f"[NodePool] SSL verification FAILED: {node_name} - {error_msg}"
                 )
                 node["ssl_ok"] = False
-                node["ssl_error"] = str(ssl_err)[:100]
+                node["ssl_error"] = error_msg
                 return False  # 🔥 直接返回失敗，不加入 verified_nodes
             except requests.exceptions.Timeout:
                 # SSL 測試超時也視為失敗
                 logger.warning(f"[NodePool] SSL test timeout: {node_name}")
                 node["ssl_ok"] = False
                 node["ssl_error"] = "SSL test timeout"
+                return False
+            except requests.exceptions.ChunkedEncodingError as chunk_err:
+                # 連接中途斷開 - 這是最常見的問題
+                logger.warning(
+                    f"[NodePool] Connection unstable (chunked encoding error): {node_name}"
+                )
+                node["ssl_ok"] = False
+                node["ssl_error"] = "Connection unstable"
+                return False
+            except Exception as test_err:
+                # 其他測試失敗
+                logger.warning(
+                    f"[NodePool] Enhanced verification failed: {node_name} - {str(test_err)[:80]}"
+                )
+                node["ssl_ok"] = False
+                node["ssl_error"] = str(test_err)[:100]
                 return False
 
             return True
@@ -713,6 +829,10 @@ class NodePoolManager:
         except Exception as e:
             logger.debug(f"[NodePool] Test node exception: {e}")
             return False
+
+    # ============================================================
+    # 區塊 H：最佳節點選取
+    # ============================================================
 
     def get_best_node(
         self, exclude_nodes: set = None, verified_only: bool = True
@@ -825,6 +945,10 @@ class NodePoolManager:
                     return node
             return None
 
+    # ============================================================
+    # 區塊 I：持久化
+    # ============================================================
+
     def load_pool(self) -> None:
         """從文件載入節點池"""
         if self.pool_file.exists():
@@ -918,6 +1042,10 @@ class NodePoolManager:
 
         logger.debug(f"[NodePool] Saved {len(self.nodes)} nodes")
 
+    # ============================================================
+    # 區塊 J：狀態查詢
+    # ============================================================
+
     def get_status(self) -> Dict[str, Any]:
         """
         獲取節點池狀態
@@ -938,7 +1066,9 @@ class NodePoolManager:
             "pool_file": str(self.pool_file),
         }
 
-    # ========== 節點統計功能（V2 優化）==========
+    # ============================================================
+    # 區塊 K：節點統計
+    # ============================================================
 
     def _load_node_stats(self) -> None:
         """從文件載入節點統計數據"""
@@ -1088,7 +1218,9 @@ class NodePoolManager:
             node_name, {"success": 0, "failure": 0, "success_rate": 1.0}
         )
 
-    # ========== [FIX 2026-01-23] 黑名單持久化功能 ==========
+    # ============================================================
+    # 區塊 L：黑名單管理
+    # ============================================================
 
     def _load_blacklist(self) -> None:
         """從文件載入節點黑名單"""
@@ -1221,7 +1353,11 @@ class NodePoolManager:
             "details": self.blacklist,
         }
 
-    def sync_with_clash(self, clash_api) -> int:
+    # ============================================================
+    # 區塊 M：Clash 同步
+    # ============================================================
+
+    def sync_with_clash(self, clash_api: "ClashAPIClient") -> int:
         """
         與 Clash 同步節點列表，移除不存在的節點
 
@@ -1330,7 +1466,9 @@ class NodePoolManager:
             logger.debug(f"[NodePool] Node not found in pool: {node_name}")
             return False
 
-    # ========== [FIX 2026-01-23 V2] Clash 配置同步功能 ==========
+    # ============================================================
+    # 區塊 N：配置重生成
+    # ============================================================
 
     def regenerate_clash_config(self, routing_rules, config_path: str) -> bool:
         """
