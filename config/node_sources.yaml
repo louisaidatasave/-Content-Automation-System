@@ -1,0 +1,50 @@
+# 免費節點源配置
+# 參考: SPEC 02-network-service
+
+node_sources:
+  sources:
+    # GitHub 免費節點倉庫（真實來源）
+    - name: "Free Proxy List 1"
+      url: "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.yml"
+      type: "clash"
+      enabled: true
+      
+    - name: "Free Proxy List 2"
+      url: "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub"
+      type: "base64"
+      enabled: true
+      
+    - name: "Free Proxy List 3"
+      url: "https://raw.githubusercontent.com/aiboboxx/clashfree/main/clash.yml"
+      type: "clash"
+      enabled: false  # [2026-01-24] 禁用：URL 返回 404
+      
+    - name: "Free Proxy List 4"
+      url: "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/clash.yml"
+      type: "clash"
+      enabled: true  # [2026-01-24] 啟用以增加節點池
+      
+    - name: "Free Proxy List 5"
+      url: "https://raw.githubusercontent.com/mfuu/v2ray/master/clash.yaml"
+      type: "clash"
+      enabled: true  # [2026-01-24] 啟用以增加節點池
+
+  # 節點過濾
+  filters:
+    # 排除的國家/地區
+    exclude_countries: []
+    
+    # 只包含的國家/地區
+    include_countries: []
+    
+    # 排除的關鍵字
+    exclude_keywords:
+      - "過期"
+      - "expired"
+      - "測試"
+    
+    # 協議過濾
+    protocols:
+      - "vmess"
+      - "trojan"
+      - "ss"

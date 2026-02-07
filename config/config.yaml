@@ -1,0 +1,212 @@
+# YTAUTO V2 全域配置文件
+# 參考: SPEC 01-config
+
+system:
+  name: "YTAUTO V2"
+  version: "2.0.0"
+  mode: "AUTO"  # AUTO, VIP, HYBRID, ONCE
+
+database:
+  path: "./data/ytauto.db"
+  wal_mode: true
+  backup_enabled: true
+  backup_interval: 7  # 天
+
+download:
+  # [BLOCK 6+7+8] 下載服務
+  enabled: true
+  max_concurrent: 2              # US 節點已驗證可承受併發 2
+  output_path: "./downloads"
+  temp_path: "./downloads/.temp"
+  archive_file: "./data/download_archive.txt"
+  
+  # yt-dlp 選項
+  format: "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best"
+  merge_output_format: "mp4"
+  
+  # 重試設置
+  retries: 10                    # 增加到 10，應對格式錯誤 + 其他錯誤
+  fragment_retries: 50           # fragment 重試次數（與代碼預設一致）
+  
+  # 速度限制（可選，單位: bytes/s，如 "5M" = 5MB/s）
+  rate_limit: null
+  
+  # 限流保護（防止 YouTube 限速）
+  throttled_rate: "1M"           # 提高到 1M，更穩定
+  
+  # 超時設置（秒）
+  socket_timeout: 30
+  
+  # ========== 速率控制（防止被封鎖）==========
+  rate_control:
+    # yt-dlp 休眠參數（秒）
+    sleep_interval: 5            # fragment 之間最小休眠
+    max_sleep_interval: 30       # fragment 之間最大休眠
+    sleep_requests: 3            # API 請求間隔
+    sleep_subtitles: 5           # 字幕下載間隔（重要！）
+    
+    # 任務提交控制
+    task_submit_delay_min: 3     # 任務提交最小延遲（秒）
+    task_submit_delay_max: 8     # 任務提交最大延遲（秒）
+    
+    # 429 錯誤處理
+    rate_limit_base_delay: 60    # 被限流時基礎等待時間（秒）
+    rate_limit_max_delay: 600    # 被限流時最大等待時間（秒）
+    rate_limit_max_retries: 5    # 被限流時最大重試次數
+    
+    # 隨機抖動（jitter）- 模擬人類行為
+    enable_jitter: true          # 啟用隨機延遲
+    jitter_factor: 0.3           # 抖動係數（0.3 = ±30%）
+
+# ========== Cookies/Auth 配置 ==========
+cookies:
+  # 啟用 auth 功能
+  enabled: true
+  
+  # 瀏覽器（用於 --cookies-from-browser）
+  browser: "firefox"  # firefox | chrome | edge | null
+  
+  # 插件目錄（用於 PO Token）
+  plugin_dir: "./tools/plugins"
+  
+  # Node.js 路徑（PO Token 插件需要）
+  node_path: "./tools/bin/node.exe"
+  
+  # 錯誤重試
+  retry_on_auth_error: true
+  max_auth_retries: 2
+
+network:
+  enabled: true
+  proxy_port: 7890
+  socks_port: 7891
+  api_port: 9090
+  test_url: "https://www.youtube.com"
+
+subscription:
+  # [BLOCK 2] Subscription sync configuration
+  enabled: true
+  sync_on_startup: true
+  
+  # OAuth credentials
+  credentials_file: "./config/youtube_credentials.json"
+  token_file: "./data/youtube_token.pickle"
+  
+  # API Keys configuration
+  api_keys_file: "./config/youtube_api_keys.json"
+  api_keys_enabled: true  # Enable API Key rotation
+  
+  # Data fetching strategy
+  data_strategy: "ytdlp_first"  # ytdlp_first, api_first, balanced
+  
+  # Sync behavior
+  auto_categorize: true  # Enable automatic categorization for new channels
+  mark_new_channels: true  # Mark new channels with [NEW] prefix
+  mark_removed_channels: true  # Mark removed channels with [REMOVED] prefix
+  
+  # Retention
+  removed_channels_retention_days: 30  # Keep removed channels for 30 days
+  
+  # Quota management
+  quota_warning_threshold: 8000  # Warning when quota usage exceeds this
+  quota_daily_limit: 10000  # Daily quota limit per API Key
+
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  path: "./logs"
+  max_size: "10MB"
+  backup_count: 5
+  
+  # 模組日誌級別
+  modules:
+    network: "INFO"
+    downloader: "INFO"
+    indexer: "INFO"
+
+notification:
+  enabled: false
+  apprise_urls: []
+  
+  # 通知觸發器
+  triggers:
+    execution_completed: true
+    error: true
+    disk_space_low: true
+    vip_completed: true
+
+indexer:
+  # 索引配置
+  index_on_startup: true
+  continuous_mode: false
+  continuous_interval: 300  # 持續模式輪次間隔（秒）
+  
+  # 延遲控制（秒）- 防止被封鎖
+  delays:
+    rss: 10      # RSS 請求間隔（免費、安全）
+    api: 1       # API 請求間隔（有配額限制）
+    ytdlp: 60    # yt-dlp 請求間隔（高風險，盡量少用）
+
+scheduler:
+  # 索引排程（Cron 格式）
+  index_cron: "0 2 * * *"  # 每天凌晨 2:00
+  
+  # VIP 檢查間隔（秒）
+  vip_check_interval: 5
+  
+  # 健康檢查間隔（秒）
+  health_check_interval: 30
+
+cleanup:
+  # 保留天數
+  completed_tasks_days: 30
+  processed_files_days: 30
+  log_files_days: 30
+  
+  # 自動清理
+  auto_cleanup: true
+  cleanup_interval: 86400  # 秒（每天）
+
+resource_monitor:
+  # 資源監控
+  enabled: true
+  check_interval: 60  # 秒
+  
+  # 磁碟空間限制
+  disk:
+    min_free_gb: 10  # 最少保留 10GB
+    warning_threshold: 20  # 低於 20GB 發出警告
+  
+  # 記憶體限制
+  memory:
+    max_usage_percent: 80  # 最大使用 80%
+  
+  # CPU 限制
+  cpu:
+    max_usage_percent: 90  # 最大使用 90%
+  
+  # 網路限制
+  network:
+    max_download_speed: null  # MB/s，null 表示不限制
+
+concurrency:
+  # 並發控制
+  max_concurrent_downloads: 3  # 最大同時下載數
+  max_concurrent_index: 5      # 最大同時索引數
+  max_concurrent_process: 2    # 最大同時後處理數
+  
+  # 頻道鎖（防止同一頻道重複索引）
+  channel_lock: true
+  
+  # 動態調整
+  auto_adjust: true
+  adjust_interval: 300  # 秒（5 分鐘）
+
+paths:
+  # 配置目錄
+  config_dir: "./config"
+  
+  # 工具路徑
+  ytdlp: "./tools/bin/yt-dlp.exe"
+  ffmpeg: "./tools/bin/ffmpeg.exe"
+  ffprobe: "./tools/bin/ffprobe.exe"
+  atomicparsley: "./tools/bin/atomicparsley.exe"

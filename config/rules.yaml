@@ -1,0 +1,25 @@
+# 過濾規則定義
+# 參考: SPEC 06-video-indexer
+# 設計理念：頻道全部下載，影片由新到舊下載
+
+filters:
+  # 全域規則（應用於所有影片）
+  global:
+    min_duration: 0          # 不限制最短時長
+    max_duration: 0            # 0 表示不限制       # 不限制最長時長
+    min_views: 0
+    exclude_shorts: false    # 不排除 Shorts
+    exclude_live: false      # 不排除直播
+    
+    # 標題關鍵字過濾
+    title_exclude: []
+    title_include: []
+    
+    # 發布時間過濾（天）
+    max_age_days: null       # 不限制發布時間
+  
+  # 分類規則（覆蓋全域規則）- 目前不使用
+  categories: {}
+  
+  # 頻道規則（最高優先級）- 目前不使用
+  channels: {}

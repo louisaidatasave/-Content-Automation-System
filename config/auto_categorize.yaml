@@ -1,0 +1,721 @@
+# YTAUTO V2 - 自動分類配置
+# [2.4.1] Auto Categorization Configuration
+# 更新日期: 2025-11-27
+# 分類數量: 22 個細緻分類
+
+auto_categorize:
+  # 啟用/停用自動分類
+  enabled: true
+  
+  # 分類策略
+  # - api_only: 僅使用 YouTube API topicCategories
+  # - semantic: 使用多層級語義分析（推薦）
+  # - hybrid: 混合模式（API + 語義分析）
+  strategy: "semantic"
+  
+  # 分類定義（22 個細緻分類）
+  categories:
+    科技:
+      keywords:
+        - "科技"
+        - "tech"
+        - "technology"
+        - "3c"
+        - "ai"
+        - "人工智慧"
+        - "人工智能"
+        - "machine learning"
+        - "機器學習"
+        - "programming"
+        - "程式"
+        - "編程"
+        - "coding"
+        - "開箱"
+        - "評測"
+        - "review"
+        - "軟體"
+        - "硬體"
+        - "software"
+        - "hardware"
+        - "computer"
+        - "電腦"
+        - "iphone"
+        - "android"
+        - "app"
+        - "數位"
+      topic_ids:
+        - "/m/07c1v"   # Technology
+        - "/m/019_rr"  # Gadgets
+      priority: 80
+      description: "科技、3C、AI、程式相關內容"
+    
+    教育:
+      keywords:
+        - "教學"
+        - "tutorial"
+        - "課程"
+        - "學習"
+        - "education"
+        - "教育"
+        - "how to"
+        - "講解"
+        - "lesson"
+        - "知識"
+        - "knowledge"
+        - "分享"
+        - "share"
+        - "說明"
+        - "explain"
+        - "學院"
+        - "academy"
+        - "大學"
+        - "university"
+      topic_ids:
+        - "/m/01k8wb"  # Education
+      priority: 70
+      description: "教學、課程、知識分享"
+    
+    財經投資:
+      keywords:
+        - "股市"
+        - "stock"
+        - "投資"
+        - "投资"
+        - "investment"
+        - "理財"
+        - "理财"
+        - "finance"
+        - "財經"
+        - "财经"
+        - "金融"
+        - "financial"
+        - "基金"
+        - "fund"
+        - "美股"
+        - "美元"
+        - "加密貨幣"
+        - "加密货币"
+        - "crypto"
+        - "比特幣"
+        - "比特币"
+        - "bitcoin"
+        - "交易"
+        - "trading"
+        - "投資者"
+        - "投资者"
+        - "財富"
+        - "财富"
+        - "wealth"
+        - "股票"
+        - "期貨"
+        - "期货"
+        - "外匯"
+        - "外汇"
+        - "forex"
+        - "经济"
+        - "經濟"
+        - "gdp"
+        - "驾驶舱"
+      topic_ids: []
+      priority: 75
+      description: "股市、投資、理財、加密貨幣"
+    
+    健康醫療:
+      keywords:
+        - "健康"
+        - "health"
+        - "醫療"
+        - "medical"
+        - "養生"
+        - "中醫"
+        - "營養"
+        - "nutrition"
+        - "減肥"
+        - "diet"
+        - "健身"
+        - "fitness"
+        - "醫生"
+        - "doctor"
+        - "診所"
+        - "clinic"
+        - "藥"
+        - "medicine"
+        - "治療"
+        - "treatment"
+        - "保健"
+        - "身體"
+        - "body"
+        - "疾病"
+        - "disease"
+        - "醫學"
+        - "皮膚科"
+        - "腎臟"
+      topic_ids: []
+      priority: 70
+      description: "健康、醫療、養生、營養"
+    
+    美食料理:
+      keywords:
+        - "美食"
+        - "food"
+        - "料理"
+        - "cooking"
+        - "食譜"
+        - "recipe"
+        - "烹飪"
+        - "廚房"
+        - "kitchen"
+        - "餐廳"
+        - "restaurant"
+        - "吃貨"
+        - "做菜"
+        - "廚師"
+        - "chef"
+        - "食材"
+        - "菜"
+        - "飯"
+        - "麵"
+        - "甜點"
+        - "dessert"
+        - "糕點"
+        - "阿嬤"
+        - "老饭骨"
+        - "厨娘"
+      topic_ids:
+        - "/m/01ndsj"  # Food
+      priority: 60
+      description: "美食、料理、食譜、餐廳"
+    
+    旅遊探索:
+      keywords:
+        - "旅遊"
+        - "travel"
+        - "旅行"
+        - "trip"
+        - "探險"
+        - "adventure"
+        - "世界"
+        - "world"
+        - "國家"
+        - "country"
+        - "城市"
+        - "city"
+        - "景點"
+        - "遊記"
+        - "背包"
+        - "backpack"
+        - "出國"
+        - "國界"
+        - "探索"
+        - "explore"
+      topic_ids:
+        - "/m/07bxq"  # Travel
+      priority: 60
+      description: "旅遊、探險、世界各地"
+
+    商業管理:
+      keywords:
+        - "商業"
+        - "business"
+        - "管理"
+        - "management"
+        - "創業"
+        - "startup"
+        - "企業"
+        - "enterprise"
+        - "品牌"
+        - "brand"
+        - "行銷"
+        - "marketing"
+        - "經營"
+        - "公司"
+        - "company"
+        - "老闆"
+        - "boss"
+        - "總裁"
+        - "ceo"
+        - "商周"
+        - "經理人"
+        - "哈佛"
+        - "harvard"
+      topic_ids: []
+      priority: 70
+      description: "商業、管理、創業、行銷"
+    
+    科普知識:
+      keywords:
+        - "科普"
+        - "科學"
+        - "科学"
+        - "science"
+        - "物理"
+        - "physics"
+        - "化學"
+        - "化学"
+        - "chemistry"
+        - "生物"
+        - "biology"
+        - "天文"
+        - "astronomy"
+        - "實驗"
+        - "实验"
+        - "experiment"
+        - "原理"
+        - "principle"
+        - "研究"
+        - "research"
+        - "泛科學"
+        - "泛科学"
+        - "思维"
+        - "思維"
+        - "火箭"
+        - "rocket"
+        - "宇宙"
+        - "大腦"
+        - "大脑"
+        - "brain"
+      topic_ids: []
+      priority: 70
+      description: "科普、科學、物理、化學、天文"
+    
+    歷史人文:
+      keywords:
+        - "歷史"
+        - "历史"
+        - "history"
+        - "人文"
+        - "humanities"
+        - "故事"
+        - "story"
+        - "傳記"
+        - "传记"
+        - "biography"
+        - "古代"
+        - "ancient"
+        - "朝代"
+        - "dynasty"
+        - "戰爭"
+        - "战争"
+        - "war"
+        - "文明"
+        - "civilization"
+        - "史話"
+        - "史话"
+        - "真相"
+        - "檔案"
+        - "档案"
+        - "archive"
+        - "二爷"
+        - "百年"
+      topic_ids: []
+      priority: 65
+      description: "歷史、人文、故事、傳記"
+    
+    文化藝術:
+      keywords:
+        - "文化"
+        - "culture"
+        - "藝術"
+        - "art"
+        - "哲學"
+        - "philosophy"
+        - "文學"
+        - "literature"
+        - "國學"
+        - "易經"
+        - "傳統"
+        - "traditional"
+        - "書法"
+        - "calligraphy"
+        - "繪畫"
+        - "painting"
+        - "詩"
+        - "poetry"
+        - "禪"
+        - "zen"
+        - "佛"
+        - "buddha"
+      topic_ids: []
+      priority: 60
+      description: "文化、藝術、哲學、文學"
+    
+    時尚美妝:
+      keywords:
+        - "時尚"
+        - "fashion"
+        - "美妝"
+        - "makeup"
+        - "穿搭"
+        - "outfit"
+        - "化妝"
+        - "cosmetics"
+        - "保養"
+        - "skincare"
+        - "美容"
+        - "beauty"
+        - "造型"
+        - "style"
+        - "服裝"
+        - "clothing"
+        - "gq"
+        - "潮流"
+        - "trend"
+      topic_ids: []
+      priority: 55
+      description: "時尚、美妝、穿搭、保養"
+    
+    動物寵物:
+      keywords:
+        - "動物"
+        - "animal"
+        - "寵物"
+        - "pet"
+        - "貓"
+        - "cat"
+        - "狗"
+        - "dog"
+        - "野生"
+        - "wild"
+        - "動物園"
+        - "zoo"
+        - "養"
+        - "raise"
+        - "puma"
+        - "pantera"
+        - "cheetah"
+        - "豹"
+        - "犬"
+        - "貓咪"
+        - "毛孩"
+      topic_ids:
+        - "/m/068hy"  # Pets & Animals
+      priority: 55
+      description: "動物、寵物、貓狗、野生動物"
+    
+    手工藝DIY:
+      keywords:
+        - "手工"
+        - "handmade"
+        - "diy"
+        - "工藝"
+        - "craft"
+        - "製作"
+        - "making"
+        - "創作"
+        - "creation"
+        - "木工"
+        - "woodwork"
+        - "修復"
+        - "restoration"
+        - "改造"
+        - "renovation"
+        - "裝修"
+        - "建築"
+        - "construction"
+        - "工匠"
+      topic_ids:
+        - "/m/03glg"  # Hobbies
+      priority: 55
+      description: "手工、DIY、木工、修復"
+    
+    音樂頻道:
+      keywords:
+        - "音樂"
+        - "music"
+        - "歌曲"
+        - "song"
+        - "演奏"
+        - "performance"
+        - "樂器"
+        - "instrument"
+        - "鋼琴"
+        - "piano"
+        - "吉他"
+        - "guitar"
+        - "長笛"
+        - "flute"
+        - "唱"
+        - "sing"
+        - "歌手"
+        - "singer"
+        - "音樂盒"
+        - "音乐"
+        - "琴"
+      topic_ids:
+        - "/m/05qjc"  # Music
+      priority: 60
+      description: "音樂、歌曲、演奏、樂器"
+    
+    遊戲電競:
+      keywords:
+        - "遊戲"
+        - "game"
+        - "電競"
+        - "esports"
+        - "實況"
+        - "stream"
+        - "minecraft"
+        - "遊玩"
+        - "gameplay"
+        - "玩家"
+        - "gamer"
+        - "攻略"
+        - "guide"
+        - "遊戲機"
+        - "gaming"
+        - "電玩"
+        - "主機"
+        - "console"
+        - "手遊"
+      topic_ids:
+        - "/m/0bzvm2"  # Gaming
+      priority: 60
+      description: "遊戲、電競、實況、攻略"
+    
+    影視娛樂:
+      keywords:
+        - "電影"
+        - "movie"
+        - "影評"
+        - "review"
+        - "綜藝"
+        - "variety"
+        - "搞笑"
+        - "funny"
+        - "comedy"
+        - "喜劇"
+        - "動漫"
+        - "anime"
+        - "戲劇"
+        - "drama"
+        - "演員"
+        - "actor"
+        - "明星"
+        - "star"
+        - "娛樂"
+        - "entertainment"
+      topic_ids:
+        - "/m/02jjt"  # Entertainment
+      priority: 60
+      description: "電影、綜藝、動漫、娛樂"
+
+    新聞時事:
+      keywords:
+        - "新聞"
+        - "新闻"
+        - "news"
+        - "時事"
+        - "时事"
+        - "current"
+        - "國際"
+        - "国际"
+        - "international"
+        - "社會"
+        - "社会"
+        - "society"
+        - "報導"
+        - "报导"
+        - "report"
+        - "焦點"
+        - "焦点"
+        - "focus"
+        - "中廣"
+        - "美國之音"
+        - "美国之音"
+        - "voa"
+        - "看點"
+        - "看点"
+        - "頭條"
+        - "头条"
+      topic_ids:
+        - "/m/098wr"  # News
+      priority: 70
+      description: "新聞、時事、國際、社會"
+    
+    政論評論:
+      keywords:
+        - "政治"
+        - "politics"
+        - "政論"
+        - "政论"
+        - "評論"
+        - "评论"
+        - "commentary"
+        - "分析"
+        - "analysis"
+        - "觀點"
+        - "观点"
+        - "viewpoint"
+        - "時政"
+        - "时政"
+        - "戰情室"
+        - "战情室"
+        - "政經"
+        - "政经"
+        - "尖鋒"
+        - "對話"
+        - "对话"
+        - "debate"
+        - "討論"
+        - "讨论"
+        - "國會"
+        - "国会"
+        - "立法院"
+      topic_ids: []
+      priority: 65
+      description: "政治、政論、評論、分析"
+    
+    心理勵志:
+      keywords:
+        - "心理"
+        - "psychology"
+        - "勵志"
+        - "motivation"
+        - "成長"
+        - "growth"
+        - "自我"
+        - "self"
+        - "情感"
+        - "emotion"
+        - "人生"
+        - "life"
+        - "心靈"
+        - "mind"
+        - "思維"
+        - "thinking"
+        - "教練"
+        - "coach"
+      topic_ids: []
+      priority: 55
+      description: "心理、勵志、成長、情感"
+    
+    運動健身:
+      keywords:
+        - "運動"
+        - "sports"
+        - "健身"
+        - "fitness"
+        - "球賽"
+        - "game"
+        - "比賽"
+        - "match"
+        - "籃球"
+        - "basketball"
+        - "足球"
+        - "football"
+        - "棒球"
+        - "baseball"
+        - "訓練"
+        - "training"
+        - "肌肉"
+        - "muscle"
+        - "減脂"
+      topic_ids:
+        - "/m/06ntj"  # Sports
+      priority: 60
+      description: "運動、健身、球賽、訓練"
+    
+    生活日常:
+      keywords:
+        - "生活"
+        - "lifestyle"
+        - "vlog"
+        - "日常"
+        - "daily"
+        - "分享"
+        - "share"
+        - "記錄"
+        - "record"
+        - "家庭"
+        - "family"
+        - "居家"
+        - "home"
+        - "日記"
+        - "diary"
+        - "隨拍"
+        - "生活方式"
+      topic_ids:
+        - "/m/032tl"  # Lifestyle
+      priority: 50
+      description: "生活、日常、Vlog、家庭"
+    
+    法律案件:
+      keywords:
+        - "法律"
+        - "law"
+        - "案件"
+        - "case"
+        - "犯罪"
+        - "crime"
+        - "偵探"
+        - "detective"
+        - "調查"
+        - "investigation"
+        - "審判"
+        - "trial"
+        - "律師"
+        - "lawyer"
+        - "法院"
+        - "court"
+        - "司法"
+        - "justice"
+      topic_ids: []
+      priority: 60
+      description: "法律、案件、犯罪、調查"
+  
+  # 分類器權重（平衡配置，適應無 tags 的情況）
+  classifier_weights:
+    api_topics: 0.0       # 暫時停用 API（需要 quota）
+    title_analysis: 0.50  # 影片標題分析（主要權重）
+    description: 0.20     # 頻道描述關鍵字匹配
+    tags: 0.30            # 影片標籤共現分析
+  
+  # 信心度閾值
+  confidence_threshold: 0.4  # 降低閾值以提高分類率
+  
+  # 預設分類
+  default_category: "未分類"
+  
+  # 進階選項
+  advanced:
+    # 最少分析影片數（用於標題和標籤分析）
+    min_videos_for_analysis: 5
+    
+    # 是否使用 TF-IDF（需要 scikit-learn）
+    use_tfidf: false
+    
+    # 快取分類結果（避免重複分析）
+    cache_results: true
+    
+    # 快取過期時間（天）
+    cache_expiry_days: 30
+    
+    # 是否根據分類自動調整優先級
+    auto_adjust_priority: true
+    
+    # 低信心度時的處理方式
+    # - use_default: 使用預設分類
+    # - mark_manual: 標記為需要人工確認
+    low_confidence_action: "use_default"
+
+# 分類映射表（Freebase Topic ID → 分類名稱）
+topic_mapping:
+  "/m/07c1v": "科技"       # Technology
+  "/m/019_rr": "科技"      # Gadgets
+  "/m/01k8wb": "教育"      # Education
+  "/m/02jjt": "影視娛樂"   # Entertainment
+  "/m/05qjc": "音樂頻道"   # Music
+  "/m/0bzvm2": "遊戲電競"  # Gaming
+  "/m/032tl": "生活日常"   # Lifestyle
+  "/m/01ndsj": "美食料理"  # Food
+  "/m/07bxq": "旅遊探索"   # Travel
+  "/m/098wr": "新聞時事"   # News
+  "/m/06ntj": "運動健身"   # Sports
+  "/m/068hy": "動物寵物"   # Pets & Animals
+  "/m/03glg": "手工藝DIY"  # Hobbies
+
+# 日誌設定
+logging:
+  enabled: true
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  log_file: "logs/categorization.log"

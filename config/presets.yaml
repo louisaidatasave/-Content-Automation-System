@@ -1,0 +1,258 @@
+# 預設模板定義
+# 參考: SPEC 09-processor
+# 更新: 2025-11-28 - 新增 download_type, format, audio 相關欄位
+
+presets:
+  # TV Show 格式（Plex/Jellyfin）- 影片模式
+  tv_show:
+    download_type: "video"
+    priority: 80
+    max_videos: 100
+    
+    # yt-dlp 格式設定
+    format: "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=1080]+bestaudio/best[height<=1080]/best"
+    merge_output_format: "mp4"
+    
+    # SponsorBlock 設定（移除贊助片段）
+    sponsorblock: "sponsor,selfpromo"
+    
+    # 輸出模板（分類/頻道/類型/標題）
+    output_template: "{channel}/{video_type}/{title}"
+    
+    # 過濾條件（0 = 不限制，下載所有類型）
+    filters:
+      min_duration: 0
+      max_duration: null
+    
+    # 元數據設定
+    metadata:
+      embed_thumbnail: true
+      embed_chapters: true
+      embed_subs: true
+      write_info_json: true
+      write_description: true
+      sub_langs: ["zh-TW", "zh-Hans", "en"]
+    
+    # 後處理設定
+    post_process:
+      generate_nfo: true
+      download_artwork: true
+      organize_by: "tvshow"
+  
+  # 音樂收藏格式 - 音訊模式
+  music:
+    download_type: "audio"
+    priority: 70
+    max_videos: 50
+    
+    # yt-dlp 格式設定（音訊）
+    format: "bestaudio/best"
+    audio_codec: "mp3"
+    audio_quality: "192"
+    
+    # SponsorBlock 設定（音樂不需要）
+    sponsorblock: null
+    
+    # 輸出模板
+    output_template: "{channel}/{video_type}/{title}"
+    
+    # 過濾條件（0 = 不限制）
+    filters:
+      min_duration: 0
+      max_duration: null
+    
+    # 元數據設定
+    metadata:
+      embed_thumbnail: true
+      embed_chapters: false
+      embed_subs: false
+      write_info_json: true
+      write_description: false
+      sub_langs: []
+    
+    # 後處理設定
+    post_process:
+      generate_nfo: false
+      create_square_thumbnail: true
+      organize_by: "flat"
+  
+  # 播客格式 - 音訊模式
+  podcast:
+    download_type: "audio"
+    priority: 60
+    max_videos: 20
+    
+    # yt-dlp 格式設定（音訊）
+    format: "bestaudio/best"
+    audio_codec: "m4a"
+    audio_quality: "128"
+    
+    # SponsorBlock 設定（播客需要移除贊助和互動提示）
+    sponsorblock: "sponsor,selfpromo,interaction"
+    
+    # 輸出模板
+    output_template: "{channel}/{video_type}/{title}"
+    
+    # 過濾條件（0 = 不限制）
+    filters:
+      min_duration: 0
+      max_duration: null
+    
+    # 元數據設定
+    metadata:
+      embed_thumbnail: true
+      embed_chapters: true
+      embed_subs: false
+      write_info_json: true
+      write_description: true
+      sub_langs: []
+    
+    # 後處理設定
+    post_process:
+      generate_nfo: false
+      organize_by: "date"
+  
+  # 最愛頻道（無過濾）- 影片模式
+  favorite:
+    download_type: "video"
+    priority: 90
+    max_videos: 50
+    
+    # yt-dlp 格式設定
+    format: "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=1080]+bestaudio/best[height<=1080]/best"
+    merge_output_format: "mp4"
+    
+    # SponsorBlock 設定（最愛頻道移除更多片段）
+    sponsorblock: "sponsor,selfpromo,interaction,intro,outro"
+    
+    # 輸出模板
+    output_template: "{channel}/{video_type}/{title}"
+    
+    # 過濾條件
+    filters:
+      min_duration: 0
+      max_duration: null
+    
+    # 元數據設定
+    metadata:
+      embed_thumbnail: true
+      embed_chapters: true
+      embed_subs: true
+      write_info_json: true
+      write_description: true
+      sub_langs: ["zh-TW", "zh-Hans", "en"]
+    
+    # 後處理設定
+    post_process:
+      generate_nfo: true
+      organize_by: "channel"
+  
+  # 高畫質影片 - 4K 模式
+  high_quality:
+    download_type: "video"
+    priority: 85
+    max_videos: 30
+    
+    # yt-dlp 格式設定（4K）
+    format: "bestvideo[height<=2160][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=2160]+bestaudio/best"
+    merge_output_format: "mp4"
+    
+    # SponsorBlock 設定
+    sponsorblock: "sponsor,selfpromo"
+    
+    # 輸出模板
+    output_template: "{channel}/{video_type}/{title}"
+    
+    # 過濾條件（0 = 不限制）
+    filters:
+      min_duration: 0
+      max_duration: null
+    
+    # 元數據設定
+    metadata:
+      embed_thumbnail: true
+      embed_chapters: true
+      embed_subs: true
+      write_info_json: true
+      write_description: true
+      sub_langs: ["zh-TW", "zh-Hans", "en"]
+    
+    # 後處理設定
+    post_process:
+      generate_nfo: true
+      organize_by: "channel"
+  
+  # FLAC 無損音樂
+  music_flac:
+    download_type: "audio"
+    priority: 75
+    max_videos: 30
+    
+    # yt-dlp 格式設定（無損）
+    format: "bestaudio/best"
+    audio_codec: "flac"
+    audio_quality: "0"
+    
+    # SponsorBlock 設定（音樂不需要）
+    sponsorblock: null
+    
+    # 輸出模板
+    output_template: "{channel}/{video_type}/{title}"
+    
+    # 過濾條件（0 = 不限制）
+    filters:
+      min_duration: 0
+      max_duration: null
+    
+    # 元數據設定
+    metadata:
+      embed_thumbnail: true
+      embed_chapters: false
+      embed_subs: false
+      write_info_json: true
+      write_description: false
+      sub_langs: []
+    
+    # 後處理設定
+    post_process:
+      generate_nfo: false
+      create_square_thumbnail: true
+      organize_by: "flat"
+
+# 分類到 Preset 的映射
+category_presets:
+  科技與AI: "tv_show"
+  科技: "tv_show"
+  教育: "tv_show"
+  財經投資: "tv_show"
+  健康醫療: "tv_show"
+  美食料理: "tv_show"
+  旅遊探索: "tv_show"
+  商業管理: "tv_show"
+  科普知識: "tv_show"
+  歷史人文: "tv_show"
+  文化藝術: "tv_show"
+  時尚美妝: "tv_show"
+  動物寵物: "tv_show"
+  手工藝DIY: "tv_show"
+  遊戲電競: "tv_show"
+  影視娛樂: "tv_show"
+  新聞時事: "tv_show"
+  政論評論: "tv_show"
+  心理勵志: "tv_show"
+  運動健身: "tv_show"
+  生活日常: "tv_show"
+  法律案件: "tv_show"
+  音樂: "music"
+  音樂頻道: "music"
+  播客: "podcast"
+  最愛: "favorite"
+  未分類: "tv_show"
+  default: "tv_show"
+
+# 全域預設值
+defaults:
+  preset: "tv_show"
+  download_type: "video"
+  format: "bestvideo[height<=1080]+bestaudio/best"
+  merge_output_format: "mp4"

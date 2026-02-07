@@ -1,0 +1,10 @@
+{
+  "api_keys": [
+    "YOUR_YOUTUBE_API_KEY_1_HERE",
+    "YOUR_YOUTUBE_API_KEY_2_HERE",
+    "YOUR_YOUTUBE_API_KEY_3_HERE"
+  ],
+  "current_index": 0,
+  "rotation_enabled": true,
+  "quota_limit_per_key": 10000
+}

@@ -1,0 +1,11 @@
+bgutil_ytdlp_pot_provider-1.2.2.dist-info/INSTALLER,sha256=zuuue4knoyJ-UwPPXg8fezS7VCrXJQrAP7zeNuwvFQg,4
+bgutil_ytdlp_pot_provider-1.2.2.dist-info/METADATA,sha256=bx08J6mMa0jrsH-Wv-l3sPXKFtlNUu15jKi1lA4H62w,7614
+bgutil_ytdlp_pot_provider-1.2.2.dist-info/RECORD,,
+bgutil_ytdlp_pot_provider-1.2.2.dist-info/REQUESTED,sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU,0
+bgutil_ytdlp_pot_provider-1.2.2.dist-info/WHEEL,sha256=qtCwoSJWgHk21S1Kb4ihdzI2rlJ1ZKaIurTj_ngOhyQ,87
+yt_dlp_plugins/extractor/__pycache__/getpot_bgutil.cpython-312.pyc,,
+yt_dlp_plugins/extractor/__pycache__/getpot_bgutil_http.cpython-312.pyc,,
+yt_dlp_plugins/extractor/__pycache__/getpot_bgutil_script.cpython-312.pyc,,
+yt_dlp_plugins/extractor/getpot_bgutil.py,sha256=zq9JDfuF_pYVaDjZMi1cWVm48K1AvM9I6zPj569zKoM,3300
+yt_dlp_plugins/extractor/getpot_bgutil_http.py,sha256=wp8ILcEE9m8lP-eTr3cWvc-W7358enkPKATkVwj89A4,7045
+yt_dlp_plugins/extractor/getpot_bgutil_script.py,sha256=4eHsuh8BYRcmNSVh6iFIdgQquM8g8NU_N6AKPfA0HOs,7240

@@ -1,0 +1,97 @@
+# 網路服務層配置
+# 參考: SPEC 02-network-service
+
+clash:
+  # Clash 核心路徑
+  binary_path: "./tools/bin/mihomo.exe"
+  
+  # 配置文件路徑
+  config_path: "./data/network/clash_config.yaml"
+  
+  # API 設置
+  api:
+    host: "127.0.0.1"
+    port: 9090
+    secret: ""
+  
+  # 代理端口
+  proxy:
+    http_port: 7890
+    socks_port: 7891
+  
+  # 日誌
+  log_level: "info"
+  log_file: "./logs/network/daemon.log"
+
+node_pool:
+  # 節點來源（從 node_sources.yaml 載入）
+  enabled: true
+  
+  # 更新間隔（小時）
+  update_interval: 24
+  
+  # 節點測試
+  test:
+    enabled: true
+    url: "https://www.youtube.com"
+    timeout: 3
+    max_workers: 20
+  
+  # 節點質量要求
+  quality:
+    min_speed: 1.0  # MB/s
+    max_latency: 500  # ms
+  
+  # 可用節點池配置 (0.5 區塊優化)
+  verified_pool:
+    # 啟動時最少需要的可用節點數
+    min_verified_nodes: 5
+    # 每批最多測試的節點數
+    max_test_per_batch: 50
+    # 可用池最大容量
+    max_size: 20
+    # 定期補充間隔（小時）
+    replenish_interval: 12
+    # 健康檢查間隔（小時）
+    health_check_interval: 2
+    # 緊急補充閾值（可用節點低於此數量時觸發）
+    emergency_threshold: 3
+
+node_switcher:
+  # 自動切換
+  enabled: true
+  
+  # 切換間隔（小時）
+  interval: 3
+  
+  # 切換策略
+  strategy: "quality"  # quality, random, round_robin
+  
+  # 失敗重試
+  retry_on_failure: true
+  max_retries: 3
+
+health_check:
+  # 健康檢查間隔（秒）
+  interval: 60
+  
+  # 檢查項目
+  checks:
+    - "clash_process"
+    - "proxy_connectivity"
+    - "youtube_access"
+  
+  # 自動恢復
+  auto_recovery: true
+
+routing:
+  # 分流規則
+  mode: "rule"  # rule, global, direct
+  
+  # 自定義規則
+  rules:
+    - "DOMAIN-SUFFIX,youtube.com,PROXY"
+    - "DOMAIN-SUFFIX,googlevideo.com,PROXY"
+    - "DOMAIN-SUFFIX,ytimg.com,PROXY"
+    - "GEOIP,CN,DIRECT"
+    - "MATCH,DIRECT"

@@ -1,0 +1,92 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# 虛擬環境
+.venv/
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 資料庫
+*.db
+*.db-shm
+*.db-wal
+
+# 日誌
+logs/
+*.log
+
+# 下載文件
+downloads/
+!downloads/.gitkeep
+
+# 數據文件
+data/
+!data/.gitkeep
+
+# 臨時文件
+.temp/
+*.tmp
+*.part
+
+# 配置（敏感信息）
+config/channels_v*.yaml
+!config/channels_v1.yaml
+config/youtube_credentials.json
+config/*_credentials.json
+config/youtube_api_keys.json
+config/*_api_keys.json
+*.pickle
+
+# Watch Folder
+.watch/processed/
+.watch/error/
+
+# 報告
+reports/
+
+# 工具二進制文件
+tools/bin/*.exe
+tools/bin/ffmpeg
+tools/bin/ffprobe
+
+# 測試
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS
+.DS_Store
+Thumbs.db
+.aider*
+
+# 工具目錄
+.backup/
+.OpenCode/
+.serena/
